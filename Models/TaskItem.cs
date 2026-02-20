@@ -33,9 +33,12 @@ namespace Task_Management_API.Models
 
         public DateOnly? DueDate { get; set; }
 
-        public int ProjectId { get; set; }
 
         public DateOnly CreatedDate { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
+        public int ProjectId { get; set; }
+
+        public Project Project {  set; get; }
+
     }
 
 }

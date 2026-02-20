@@ -22,6 +22,45 @@ namespace Task_Management_API.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ProjectUser", b =>
+                {
+                    b.Property<int>("ProjectsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsersId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProjectsId", "UsersId");
+
+                    b.HasIndex("UsersId");
+
+                    b.ToTable("ProjectUser");
+                });
+
+            modelBuilder.Entity("Task_Management_API.Models.Project", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("CreatedDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Projects");
+                });
+
             modelBuilder.Entity("Task_Management_API.Models.TaskItem", b =>
                 {
                     b.Property<int>("Id")
@@ -56,119 +95,71 @@ namespace Task_Management_API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tasks");
+                    b.HasIndex("ProjectId");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CreatedDate = new DateOnly(2026, 2, 15),
-                            Description = "Create wireframes and final UI design for the login page.",
-                            DueDate = new DateOnly(2026, 3, 5),
-                            Priority = 2,
-                            ProjectId = 101,
-                            Status = 1,
-                            Title = "Design Login Page UI"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CreatedDate = new DateOnly(2026, 2, 16),
-                            Description = "Develop backend API for user authentication and JWT generation.",
-                            DueDate = new DateOnly(2026, 3, 10),
-                            Priority = 2,
-                            ProjectId = 101,
-                            Status = 0,
-                            Title = "Implement Authentication API"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CreatedDate = new DateOnly(2026, 2, 10),
-                            Description = "Modify database schema to support new reporting features.",
-                            DueDate = new DateOnly(2026, 2, 28),
-                            Priority = 1,
-                            ProjectId = 102,
-                            Status = 2,
-                            Title = "Database Schema Update"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            CreatedDate = new DateOnly(2026, 2, 18),
-                            Description = "Configure GitHub Actions for automated build and deployment.",
-                            DueDate = new DateOnly(2026, 3, 12),
-                            Priority = 2,
-                            ProjectId = 103,
-                            Status = 1,
-                            Title = "Setup CI/CD Pipeline"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            CreatedDate = new DateOnly(2026, 2, 20),
-                            Description = "Add unit tests to cover business logic in service layer.",
-                            DueDate = new DateOnly(2026, 3, 15),
-                            Priority = 1,
-                            ProjectId = 101,
-                            Status = 0,
-                            Title = "Write Unit Tests for Services"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            CreatedDate = new DateOnly(2026, 2, 17),
-                            Description = "Improve performance of slow-running SQL queries.",
-                            DueDate = new DateOnly(2026, 3, 8),
-                            Priority = 2,
-                            ProjectId = 102,
-                            Status = 1,
-                            Title = "Optimize SQL Queries"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            CreatedDate = new DateOnly(2026, 2, 19),
-                            Description = "Prepare end-user documentation for the reporting module.",
-                            DueDate = new DateOnly(2026, 3, 20),
-                            Priority = 0,
-                            ProjectId = 104,
-                            Status = 0,
-                            Title = "Create User Documentation"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            CreatedDate = new DateOnly(2026, 2, 14),
-                            Description = "Resolve transaction duplication issue in payment processing.",
-                            DueDate = new DateOnly(2026, 2, 25),
-                            Priority = 3,
-                            ProjectId = 105,
-                            Status = 1,
-                            Title = "Fix Payment Gateway Bug"
-                        },
-                        new
-                        {
-                            Id = 9,
-                            CreatedDate = new DateOnly(2026, 2, 11),
-                            Description = "Clean up and improve maintainability of notification service code.",
-                            DueDate = new DateOnly(2026, 2, 27),
-                            Priority = 1,
-                            ProjectId = 103,
-                            Status = 2,
-                            Title = "Refactor Notification Service"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            CreatedDate = new DateOnly(2026, 2, 20),
-                            Description = "Perform internal security audit and fix identified vulnerabilities.",
-                            DueDate = new DateOnly(2026, 3, 25),
-                            Priority = 2,
-                            ProjectId = 105,
-                            Status = 0,
-                            Title = "Conduct Security Audit"
-                        });
+                    b.ToTable("Tasks");
+                });
+
+            modelBuilder.Entity("Task_Management_API.Models.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("CreatedDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("ProjectUser", b =>
+                {
+                    b.HasOne("Task_Management_API.Models.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Task_Management_API.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UsersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Task_Management_API.Models.TaskItem", b =>
+                {
+                    b.HasOne("Task_Management_API.Models.Project", "Project")
+                        .WithMany("Tasks")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Task_Management_API.Models.Project", b =>
+                {
+                    b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618
         }

@@ -22,19 +22,65 @@ namespace Task_Management_API.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("ProjectUser", b =>
+            modelBuilder.Entity("LabelTaskItem", b =>
                 {
-                    b.Property<int>("ProjectsId")
+                    b.Property<int>("LabelsId")
                         .HasColumnType("int");
 
-                    b.Property<int>("UsersId")
+                    b.Property<int>("TasksId")
                         .HasColumnType("int");
 
-                    b.HasKey("ProjectsId", "UsersId");
+                    b.HasKey("LabelsId", "TasksId");
 
-                    b.HasIndex("UsersId");
+                    b.HasIndex("TasksId");
 
-                    b.ToTable("ProjectUser");
+                    b.ToTable("LabelTaskItem");
+                });
+
+            modelBuilder.Entity("Task_Management_API.Models.Comment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("CreatedAt")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TaskItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaskItemId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Comments");
+                });
+
+            modelBuilder.Entity("Task_Management_API.Models.Label", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Labels");
                 });
 
             modelBuilder.Entity("Task_Management_API.Models.Project", b =>
@@ -61,6 +107,27 @@ namespace Task_Management_API.Migrations
                     b.ToTable("Projects");
                 });
 
+            modelBuilder.Entity("Task_Management_API.Models.ProjectMember", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("JoinedDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "ProjectId");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("Members");
+                });
+
             modelBuilder.Entity("Task_Management_API.Models.TaskItem", b =>
                 {
                     b.Property<int>("Id")
@@ -68,6 +135,9 @@ namespace Task_Management_API.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AssignedUserId")
+                        .HasColumnType("int");
 
                     b.Property<DateOnly>("CreatedDate")
                         .HasColumnType("date");
@@ -94,6 +164,8 @@ namespace Task_Management_API.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignedUserId");
 
                     b.HasIndex("ProjectId");
 
@@ -131,35 +203,93 @@ namespace Task_Management_API.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("ProjectUser", b =>
+            modelBuilder.Entity("LabelTaskItem", b =>
                 {
-                    b.HasOne("Task_Management_API.Models.Project", null)
+                    b.HasOne("Task_Management_API.Models.Label", null)
                         .WithMany()
-                        .HasForeignKey("ProjectsId")
+                        .HasForeignKey("LabelsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Task_Management_API.Models.User", null)
+                    b.HasOne("Task_Management_API.Models.TaskItem", null)
                         .WithMany()
-                        .HasForeignKey("UsersId")
+                        .HasForeignKey("TasksId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Task_Management_API.Models.Comment", b =>
+                {
+                    b.HasOne("Task_Management_API.Models.TaskItem", "TaskItem")
+                        .WithMany("Comments")
+                        .HasForeignKey("TaskItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Task_Management_API.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TaskItem");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Task_Management_API.Models.ProjectMember", b =>
+                {
+                    b.HasOne("Task_Management_API.Models.Project", "Project")
+                        .WithMany("Members")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Task_Management_API.Models.User", "User")
+                        .WithMany("ProjectMemberships")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Task_Management_API.Models.TaskItem", b =>
                 {
+                    b.HasOne("Task_Management_API.Models.User", "AssignedUser")
+                        .WithMany("AssignedTasks")
+                        .HasForeignKey("AssignedUserId");
+
                     b.HasOne("Task_Management_API.Models.Project", "Project")
                         .WithMany("Tasks")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("AssignedUser");
+
                     b.Navigation("Project");
                 });
 
             modelBuilder.Entity("Task_Management_API.Models.Project", b =>
                 {
+                    b.Navigation("Members");
+
                     b.Navigation("Tasks");
+                });
+
+            modelBuilder.Entity("Task_Management_API.Models.TaskItem", b =>
+                {
+                    b.Navigation("Comments");
+                });
+
+            modelBuilder.Entity("Task_Management_API.Models.User", b =>
+                {
+                    b.Navigation("AssignedTasks");
+
+                    b.Navigation("ProjectMemberships");
                 });
 #pragma warning restore 612, 618
         }

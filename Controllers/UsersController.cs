@@ -72,13 +72,37 @@ namespace Task_Management_API.Controllers
             return NoContent();
         }
 
-        [HttpPatch]
+        [HttpPatch("{id}")]
         public IActionResult UpdatePartially([FromRoute] int id, [FromBody] JsonPatchDocument<UpdateUserDto> userDoc)
         {
-            var existingUser = _context.Users.FirstOrDefault(u=>u.Id==id);
-            if(existingUser == null) return BadRequest();
-            userDoc.ApplyTo(existingUser, ModelState);
+            if (userDoc == null) return BadRequest();
 
+            var existingUserEntity = _context.Users.FirstOrDefault(u => u.Id == id);
+            if (existingUserEntity == null) return NotFound(new { StatusCode = 404, message = "User Not Found" });
+
+            // map entity -> DTO
+            var userToPatch = new UpdateUserDto
+            {
+                Name = existingUserEntity.Name,
+                Email = existingUserEntity.Email,
+                Role = existingUserEntity.Role
+            };
+
+            // apply patch to DTO
+            userDoc.ApplyTo(userToPatch, ModelState);
+
+            // validate patched DTO
+            if (!TryValidateModel(userToPatch))
+                return ValidationProblem(ModelState);
+
+            // map DTO -> entity
+            existingUserEntity.Name = userToPatch.Name;
+            existingUserEntity.Email = userToPatch.Email;
+            existingUserEntity.Role = userToPatch.Role;
+
+            _context.SaveChanges();
+
+            return Ok(existingUserEntity.ToUserDto());
         }
     }
 }

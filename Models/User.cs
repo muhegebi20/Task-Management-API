@@ -14,6 +14,7 @@
 
         public Roles Role { get; set; } = Roles.Member;
         public DateOnly CreatedDate { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
-        public List<Project> Projects { get; set; } = [];
+        public List<ProjectMember> ProjectMemberships { get; set; } = [];
+        public List<TaskItem> AssignedTasks { get; set; } = [];
     }
 }

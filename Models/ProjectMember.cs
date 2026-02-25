@@ -3,7 +3,7 @@
     public class ProjectMember
     {
         public int UserId { get; set; }
-        public User User { get; set; } = null!;
+        public User? User { get; set; }
         public int ProjectId { get; set; }
         public Project Project { get; set; } = null!;
         public Roles Role { get; set; } = Roles.Member;

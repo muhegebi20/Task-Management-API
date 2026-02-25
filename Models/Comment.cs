@@ -6,10 +6,10 @@
         public string? Content { get; set; }
 
         public int TaskItemId { get; set; }
-        public TaskItem TaskItem { get; set; } = null!;
+        public TaskItem? TaskItem { get; set; }
 
         public int UserId { get; set; }
-        public User User { get; set; } = null!;
+        public User? User { get; set; }
 
         public DateOnly CreatedAt { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
     }

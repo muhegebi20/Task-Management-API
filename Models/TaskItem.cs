@@ -34,7 +34,7 @@ namespace Task_Management_API.Models
 
         // Project İlişkisi (1-N)
         public int ProjectId { get; set; }
-        public Project Project { get; set; } = null!;
+        public Project? Project { get; set; }
 
         // Label İlişkisi (N-N)
         public List<Label> Labels { get; set; } = [];

@@ -15,7 +15,7 @@ namespace Task_Management_API.Data
         public DbSet<Comment> Comments { get; set; }
         public DbSet<Label> Labels { get; set; }
 
-        public DbSet<ProjectMember > Members { get; set; }
+        public DbSet<ProjectMember> Members { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Task_Management_API.Data;
+using Task_Management_API.Dtos.TaskDTO;
+using Task_Management_API.Mapper;
 using Task_Management_API.Models;
 
 namespace Task_Management_API.Controllers
@@ -16,37 +19,54 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAllTasks()
+        public async Task<IActionResult> GetAllTasks()
         {
-            // DbSet.Find(...) expects a primary key value. Calling Find() with no arguments
-            // will not retrieve all rows. Use ToList() to load all tasks from the database.
-            var tasks = _context.Tasks.ToList();
+            var tasks = await _context.Tasks.Select(t=>t.ToTaskDto()).ToListAsync();
             return Ok(tasks);
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetTaskById([FromRoute] int id)
+        public async Task<IActionResult> GetTaskById([FromRoute] int id)
         {
-            var task = _context.Tasks.SingleOrDefault(t => t.Id == id);
+            var task = await _context.Tasks.Select(t=>t.ToTaskDto()).SingleOrDefaultAsync(t => t.Id == id);
             if (task == null) return NotFound();
             return Ok(task);
         }
 
         [HttpPost]
-        public IActionResult CreateTask([FromBody] TaskItem task)
+        public async Task<IActionResult> CreateTask([FromBody] CreateTaskDto task)
         {
             if (task == null) return BadRequest();
-            _context.Tasks.Add(task);
-            _context.SaveChanges();
-            return StatusCode(200, task);
+            var project = await _context.Projects.AnyAsync(p => p.Id == task.ProjectId);
+            if(!project) return BadRequest("Once proje olusurunuz...");
+            TaskItem taskItem = new()
+            {
+                Title = task.Title,
+                Description = task.Description,
+                ProjectId = task.ProjectId,
+                AssignedUserId = task.AssignedUserId,
+                Priority = task.Priority,
+                Status = task.Status,
+                DueDate = task.DueDate
+
+            };
+            var selectedLabels = await _context.Labels.Where(l => task.LabelIds.Contains(l.Id)).ToListAsync();
+            taskItem.Labels.AddRange(selectedLabels);
+            await _context.Tasks.AddAsync(taskItem);
+            await _context.SaveChangesAsync();
+            return CreatedAtAction(nameof(GetTaskById), new { taskItem.Id}, taskItem.ToTaskDto());
         }
 
-        [HttpPut("{id}")]
-        public IActionResult UpdateTask([FromBody] TaskItem task, [FromRoute] int id)
+        [HttpPut("{taskId}")]
+        public async Task<IActionResult> UpdateTask([FromBody] CreateTaskDto task, [FromRoute] int taskId)
         {
-            var ExistingTask = _context.Tasks.SingleOrDefault(t=>t.Id==id);
+            var project = await _context.Projects.AnyAsync(p => p.Id == task.ProjectId);
+            if (!project) return BadRequest("Once proje olusurunuz...");
+
+            if (task == null) return BadRequest();
+            var ExistingTask = await _context.Tasks.SingleOrDefaultAsync(t => t.Id == taskId);
             if (ExistingTask == null) return BadRequest();
-            ExistingTask.Id = id;
+
             ExistingTask.Title = task.Title;
             ExistingTask.Description = task.Description;
             ExistingTask.Status = task.Status;
@@ -54,18 +74,43 @@ namespace Task_Management_API.Controllers
             ExistingTask.DueDate = task.DueDate;
             ExistingTask.ProjectId = task.ProjectId;
 
-            _context.SaveChanges();
-            return Ok(ExistingTask);
+            await _context.SaveChangesAsync();
+            return Ok(ExistingTask.ToTaskDto());
         }
 
         [HttpDelete("{id}")]
-        public IActionResult DeleteTask([FromRoute] int id)
+        public async Task<IActionResult> DeleteTask([FromRoute] int id)
         {
-            var task = _context.Tasks.SingleOrDefault(t => t.Id == id);
+            var task = await _context.Tasks.SingleOrDefaultAsync(t => t.Id == id);
             if (task == null) return BadRequest();
             _context.Tasks.Remove(task);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return NoContent();
+        }
+
+        [HttpPost("{taskId}/add-labels")]
+        public async Task<IActionResult> AssignLabels([FromRoute] int taskId, [FromBody] List<int> labelIds)
+        {
+            var taskItem = await _context.Tasks
+                .Include(t => t.Labels)
+                .SingleOrDefaultAsync(t => t.Id == taskId);
+
+            if (taskItem == null) return NotFound("Görev bulunamadı.");
+
+            var labels = await _context.Labels
+                .Where(l => labelIds.Contains(l.Id))
+                .ToListAsync();
+
+            foreach (var label in labels)
+            {
+                if (!taskItem.Labels.Any(l => l.Id == label.Id))
+                {
+                    taskItem.Labels.Add(label);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(taskItem.ToTaskDto());
         }
 
     }

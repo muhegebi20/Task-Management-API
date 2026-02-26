@@ -84,7 +84,7 @@ namespace Task_Management_API.Controllers
             if (existingUserEntity == null) return NotFound(new { StatusCode = 404, message = "User Not Found" });
 
             // map entity -> DTO
-            var userToPatch = new UpdateUserDto( existingUserEntity.Name, existingUserEntity.Email);
+            UpdateUserDto userToPatch = new() { Email = existingUserEntity.Email, Name= existingUserEntity.Name};
 
             // apply patch to DTO
             userDoc.ApplyTo(userToPatch, ModelState);

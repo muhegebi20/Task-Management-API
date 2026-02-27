@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Task_Management_API.Data;
+using Task_Management_API.Dtos.LabelDTO;
 using Task_Management_API.Dtos.TaskDTO;
 using Task_Management_API.Mapper;
 using Task_Management_API.Models;
@@ -28,7 +29,7 @@ namespace Task_Management_API.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetTaskById([FromRoute] int id)
         {
-            var task = await _context.Tasks.Select(t=>t.ToTaskDto()).SingleOrDefaultAsync(t => t.Id == id);
+            var task = await _context.Tasks.Include(u=>u.AssignedUser).Select(t=>t.ToTaskDto()).SingleOrDefaultAsync(t => t.Id == id);
             if (task == null) return NotFound();
             return Ok(task);
         }
@@ -39,6 +40,7 @@ namespace Task_Management_API.Controllers
             if (task == null) return BadRequest();
             var project = await _context.Projects.AnyAsync(p => p.Id == task.ProjectId);
             if(!project) return BadRequest("Once proje olusurunuz...");
+            var assignedUser = await _context.Users.FirstOrDefaultAsync(u => task.AssignedUserId == u.Id);
             TaskItem taskItem = new()
             {
                 Title = task.Title,
@@ -50,6 +52,7 @@ namespace Task_Management_API.Controllers
                 DueDate = task.DueDate
 
             };
+            taskItem.AssignedUser = assignedUser;
             var selectedLabels = await _context.Labels.Where(l => task.LabelIds.Contains(l.Id)).ToListAsync();
             taskItem.Labels.AddRange(selectedLabels);
             await _context.Tasks.AddAsync(taskItem);
@@ -89,7 +92,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPost("{taskId}/add-labels")]
-        public async Task<IActionResult> AssignLabels([FromRoute] int taskId, [FromBody] List<int> labelIds)
+        public async Task<IActionResult> AssignLabels([FromRoute] int taskId, [FromBody] AssignLabelsDto dto)
         {
             var taskItem = await _context.Tasks
                 .Include(t => t.Labels)
@@ -98,7 +101,7 @@ namespace Task_Management_API.Controllers
             if (taskItem == null) return NotFound("Görev bulunamadı.");
 
             var labels = await _context.Labels
-                .Where(l => labelIds.Contains(l.Id))
+                .Where(l => dto.LabelIds.Contains(l.Id))
                 .ToListAsync();
 
             foreach (var label in labels)

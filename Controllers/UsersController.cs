@@ -14,7 +14,6 @@ namespace Task_Management_API.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-        private readonly TaskContext _context;
         private readonly IUserService _userService;
 
         public UsersController(IUserService userService)

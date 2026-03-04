@@ -49,7 +49,7 @@ namespace Task_Management_API.Controllers
         {
             if (commentDto == null) return BadRequest("Comment can't be empty");
             var comment = await _commentService.UpdateCommentAsync(commentId, commentDto);
-            return CreatedAtAction(nameof(GetCommentsById), new { commentId = comment.Id }, comment);
+            return Ok(comment);
         }
         [HttpDelete("{commentId}")]
         public async Task<IActionResult> DeleteComment([FromRoute,] int commentId)

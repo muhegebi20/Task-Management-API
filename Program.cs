@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Task_Management_API.Data;
+using Task_Management_API.Services;
+using Task_Management_API.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
+builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddControllers().AddNewtonsoftJson();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

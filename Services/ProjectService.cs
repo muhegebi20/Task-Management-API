@@ -67,20 +67,14 @@ namespace Task_Management_API.Services
 
         public async Task<ProjectDto> UpdateAsync(int id, UpdateProjectDto projectDto)
         {
-            try
-            {
-                if (projectDto == null) return null;
-                var existingProject = await _context.Projects.SingleOrDefaultAsync(p => p.Id == id);
-                if (existingProject == null) return null;
+            if (projectDto == null) return null;
+            var existingProject = await _context.Projects.SingleOrDefaultAsync(p => p.Id == id);
+            if (existingProject == null) return null;
 
-                existingProject.Name = projectDto.Name;
-                existingProject.Description = projectDto.Description;
-                await _context.SaveChangesAsync();
-                return existingProject.ToProjectDto();
-            }catch (Exception ex)
-            {
-                throw ex;
-            }
+            existingProject.Name = projectDto.Name;
+            existingProject.Description = projectDto.Description;
+            await _context.SaveChangesAsync();
+            return existingProject.ToProjectDto();
         }
 
         public async Task<bool> AddMember(int projectId, AddMemberDto member)

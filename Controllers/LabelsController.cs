@@ -5,6 +5,7 @@ using Task_Management_API.Data;
 using Task_Management_API.Dtos.Label;
 using Task_Management_API.Mapper;
 using Task_Management_API.Models;
+using Task_Management_API.Services.Interfaces;
 
 namespace Task_Management_API.Controllers
 {
@@ -12,54 +13,47 @@ namespace Task_Management_API.Controllers
     [ApiController]
     public class LabelsController : ControllerBase
     {
-        private readonly TaskContext _context;
-        public LabelsController(TaskContext context)
+        private readonly ILabelService _labelService;
+        public LabelsController(ILabelService labelService)
         {
-            _context = context;
+            _labelService = labelService;
         }
 
         [HttpGet]
         public async Task<IActionResult> GetLabels()
         {
-            var labels = await _context.Labels.Select(l=>l.ToLabelDto()).ToListAsync();
+            var labels = await _labelService.GetLabelsAsyc();
             return Ok(labels);
         }
 
         [HttpGet("{labelId}")]
         public async Task<IActionResult> GetLabelById([FromRoute] int labelId)
         {
-            var label = await _context.Labels.FirstOrDefaultAsync(l => l.Id == labelId);
+            var label = await _labelService.GetLabelById(labelId) ;
             if (label == null) return NotFound("Label not found");
-            return Ok(label.ToLabelDto());
+            return Ok(label);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateLabel([FromBody] LabelDto newLabel)
         {
-            if (newLabel == null) return BadRequest("Create Label first");
-            Label label = new() { Name = newLabel.Name };
-            await _context.AddAsync(label);
-            await _context.SaveChangesAsync();
-            return CreatedAtAction(nameof(GetLabelById), new { labelId = label.Id }, label.ToLabelDto());
+            var label = await _labelService.CreateLabel(newLabel);
+            return CreatedAtAction(nameof(GetLabelById), new { labelId = label.Id }, newLabel);
         }
 
         [HttpPut("{labelId}")]
-        public async Task<IActionResult> UpdateLabel([FromRoute] int labelId, [FromBody] Label label)
+        public async Task<IActionResult> UpdateLabel([FromRoute] int labelId, [FromBody] LabelDto labelDto)
         {
-            var existingLabel = await _context.Labels.FirstOrDefaultAsync(l => l.Id == labelId);
+            var existingLabel = await _labelService.UpdateLabel(labelId, labelDto);
             if (existingLabel == null) return NotFound("No label found to update");
-            existingLabel.Name = label.Name;
-            await _context.SaveChangesAsync();
-            return Ok(existingLabel.ToLabelDto());
+            return Ok(existingLabel);
         }
 
         [HttpDelete("{labelId}")]
         public async Task<IActionResult> DeleteLabel([FromRoute] int labelId)
         {
-            var existingLabel = await _context.Labels.FirstOrDefaultAsync(l => l.Id == labelId);
-            if (existingLabel == null) return NotFound("No label found to delete");
-            _context.Remove(existingLabel);
-            await _context.SaveChangesAsync();
+            var existingLabel = await _labelService.DeleteLabel(labelId);
+            if (!existingLabel) return NotFound("No label found to delete");
             return NoContent();
         }
     }

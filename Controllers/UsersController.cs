@@ -6,6 +6,7 @@ using Task_Management_API.Data;
 using Task_Management_API.Dtos.UserDTO;
 using Task_Management_API.Mapper;
 using Task_Management_API.Models;
+using Task_Management_API.Services.Interfaces;
 
 namespace Task_Management_API.Controllers
 {
@@ -14,92 +15,58 @@ namespace Task_Management_API.Controllers
     public class UsersController : ControllerBase
     {
         private readonly TaskContext _context;
-        public UsersController(TaskContext context)
+        private readonly IUserService _userService;
+
+        public UsersController(IUserService userService)
         {
-            _context = context;
+            _userService = userService;
         }
 
         [HttpGet]
         public async Task<IActionResult> GetUsers()
         {
-            var users = await _context.Users
-                .Select(u => u.ToUserDto())
-                .ToListAsync();
-
+            var users = await _userService.GetUsersAsync();
             return Ok(users);
         }
 
         [HttpGet("{id}")]
         public async Task< IActionResult> GetUserById( [FromRoute] int id)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u=>u.Id == id);
+            var user = await _userService.GetUserByIdAsync(id);
             if (user == null) return NotFound(new { StatusCode = 404, message = "User Not Found" });
-            return Ok(user.ToUserDto());
+            return Ok(user);
         }
 
         [HttpPost]
-        public async Task< IActionResult> CreateUser([FromBody] CreateUserDto user)
+        public async Task< IActionResult> CreateUser([FromBody] CreateUserDto userDto)
         {
-            if (user == null) return BadRequest();
-            var newUser = new User
-            {
-                Name = user.Name,
-                Email = user.Email,
-                Password = user.Password,
-                Role = Roles.Member,
-            };
-            await _context.Users.AddAsync(newUser);
-            await _context.SaveChangesAsync();
-            return CreatedAtAction(nameof(GetUserById), new { id = newUser.Id }, newUser.ToUserDto());
+            var user = await _userService.CreateUserAsync(userDto);
+            if (user == null) return BadRequest("Kullanici olusturulamadi");
+            return Ok(user);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUser([FromBody] UpdateUserDto user, [FromRoute] int id)
+        [HttpPut("{userId}")]
+        public async Task<IActionResult> UpdateUser([FromBody] UpdateUserDto userDto, [FromRoute] int userId)
         {
-            var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
-            if (existingUser == null) return NotFound(new { StatusCode = 404, message = "User Not Found" });
-            existingUser.Name = user.Name;
-            existingUser.Email = user.Email;
-
-            await _context.SaveChangesAsync();
-            return StatusCode(200, existingUser.ToUserDto());
+            var user = await _userService.UpdateUserAsync(userDto, userId);
+            if (user == null) return BadRequest("Kullanici bilgisi guncellenemedi.");
+            return Ok(user);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUser([FromRoute] int id)
+        [HttpDelete("{userId}")]
+        public async Task<IActionResult> DeleteUser([FromRoute] int userId)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u=>u.Id == id);
-            if (user == null) return BadRequest();
-            _context.Users.Remove(user);
-            await _context.SaveChangesAsync();
+            var userDeleted = await _userService.DeleteUserAsync(userId);
+            if (!userDeleted) return BadRequest("Kullanici bulunamadi.");
             return NoContent();
         }
 
         [HttpPatch("{id}")]
         public async Task<IActionResult> UpdatePartially([FromRoute] int id, [FromBody] JsonPatchDocument<UpdateUserDto> userDoc)
         {
-            if (userDoc == null) return BadRequest();
-
-            var existingUserEntity = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
-            if (existingUserEntity == null) return NotFound(new { StatusCode = 404, message = "User Not Found" });
-
-            // map entity -> DTO
-            UpdateUserDto userToPatch = new() { Email = existingUserEntity.Email, Name= existingUserEntity.Name};
-
-            // apply patch to DTO
-            userDoc.ApplyTo(userToPatch, ModelState);
-
-            // validate patched DTO
-            if (!TryValidateModel(userToPatch))
-                return ValidationProblem(ModelState);
-
-            // map DTO -> entity
-            existingUserEntity.Name = userToPatch.Name;
-            existingUserEntity.Email = userToPatch.Email;
-
-             await _context.SaveChangesAsync();
-
-            return Ok(existingUserEntity.ToUserDto());
+            var user = await _userService.UpdateUserPartiallyAsync(id, userDoc);
+            if (user == null) return BadRequest("Girdiginiz bilgilerin dogru oldugundan emin olunuz");
+            return Ok(user);
         }
     }
 }

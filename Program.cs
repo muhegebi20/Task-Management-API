@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Task_Management_API.Data;
+using Task_Management_API.Middlewares;
 using Task_Management_API.Services;
 using Task_Management_API.Services.Interfaces;
 
@@ -28,6 +29,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseAuthorization();
 

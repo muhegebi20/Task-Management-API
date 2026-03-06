@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ namespace Task_Management_API.Controllers
 {
     [Route("api/users")]
     [ApiController]
+    [Authorize]
     public class UsersController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -22,6 +24,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetUsers()
         {
             var users = await _userService.GetUsersAsync();
@@ -29,6 +32,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task< IActionResult> GetUserById( [FromRoute] int id)
         {
             var user = await _userService.GetUserByIdAsync(id);
@@ -37,6 +41,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task< IActionResult> CreateUser([FromBody] CreateUserDto userDto)
         {
             var user = await _userService.CreateUserAsync(userDto);
@@ -45,6 +50,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPut("{userId}")]
+        [Authorize]
         public async Task<IActionResult> UpdateUser([FromBody] UpdateUserDto userDto, [FromRoute] int userId)
         {
             var user = await _userService.UpdateUserAsync(userDto, userId);
@@ -53,6 +59,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpDelete("{userId}")]
+        [Authorize]
         public async Task<IActionResult> DeleteUser([FromRoute] int userId)
         {
             var userDeleted = await _userService.DeleteUserAsync(userId);
@@ -61,6 +68,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdatePartially([FromRoute] int id, [FromBody] JsonPatchDocument<UpdateUserDto> userDoc)
         {
             var user = await _userService.UpdateUserPartiallyAsync(id, userDoc);

@@ -11,6 +11,6 @@ namespace Task_Management_API.Dtos.TaskDTO
         TaskItemStatus Status,
         TaskPriority Priority,
         DateOnly? DueDate,
-        List<int> LabelIds
+        List<int>? LabelIds
     );
 }

@@ -13,8 +13,8 @@ namespace Task_Management_API.Mapper
                 taskItem.Description,
                 taskItem.ProjectId,
                 taskItem.AssignedUser?.Name,
-                taskItem.Status,
-                taskItem.Priority,
+                taskItem.Status.ToString(),
+                taskItem.Priority.ToString(),
                 taskItem.DueDate,
                 taskItem.CreatedDate);
         }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
@@ -22,6 +23,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAllTasks()
         {
             var tasks = await _taskServices.GetTasksAsync();
@@ -29,6 +31,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet("{taskId}")]
+        [Authorize]
         public async Task<IActionResult> GetTaskById([FromRoute] int taskId)
         {
             var task = await _taskServices.GetTaskById(taskId);
@@ -37,15 +40,17 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateTask([FromBody] CreateTaskDto task)
+        [Authorize]
+        public async Task<IActionResult> CreateTask([FromBody] CreateTaskDto dto)
         {
-            if (task == null) return BadRequest();
-            var project = await _taskServices.CreateTaskAsync(task);
-            if(project == null) return BadRequest("Lutfen proje olusurunuz...");
-            return CreatedAtAction(nameof(GetTaskById), new { project.Id}, project);
+            if (dto == null) return BadRequest();
+            var task = await _taskServices.CreateTaskAsync(dto);
+            if(task == null) return BadRequest("Lutfen proje olusurunuz...");
+            return Ok(task);
         }
 
         [HttpPut("{taskId}")]
+        [Authorize]
         public async Task<IActionResult> UpdateTask([FromBody] CreateTaskDto task, [FromRoute] int taskId)
         {
             if (task == null) return BadRequest();
@@ -55,6 +60,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpDelete("{taskId}")]
+        [Authorize]
         public async Task<IActionResult> DeleteTask([FromRoute] int taskId)
         {
             var taskDeleted = await _taskServices.DeleteTaskAsync(taskId);
@@ -63,6 +69,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPost("{taskId}/add-labels")]
+        [Authorize]
         public async Task<IActionResult> AssignLabels([FromRoute] int taskId, [FromBody] AssignLabelsDto dto)
         {
             var taskItem = await _taskServices.AssignLabelsAsync(taskId, dto);

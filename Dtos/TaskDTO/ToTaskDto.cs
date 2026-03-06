@@ -8,8 +8,8 @@ namespace Task_Management_API.Dtos.TaskDTO
         string? Description,
         int ProjectId,
         string? AssignedUserName,
-        TaskItemStatus Status,
-        TaskPriority Priority,
+        string Status,
+        string Priority,
         DateOnly? DueDate,
         DateOnly CreatedDate
       );

@@ -8,7 +8,7 @@ namespace Task_Management_API.Mapper
         public static CommentDto ToCommentDto(this Comment comment)
         {
 
-            return new CommentDto(comment.Id, comment.Content, comment.User.Name, comment.CreatedAt);
+            return new CommentDto(comment.Id, comment.Content, comment.User?.Name, comment.CreatedAt);
         }
     }
 }

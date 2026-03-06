@@ -68,7 +68,7 @@ namespace Task_Management_API.Services
         public async Task<CommentDto> UpdateCommentAsync(int commentId, CreateCommentDto commentDto)
         {
             if (commentDto == null) return null;
-            var existingComment = await _context.Comments.FirstOrDefaultAsync(c => c.Id == commentId);
+            var existingComment = await _context.Comments.Include(u=>u.User).FirstOrDefaultAsync(c => c.Id == commentId);
             if (existingComment == null) return null;
             existingComment.Content = commentDto.Content;
             await _context.SaveChangesAsync();

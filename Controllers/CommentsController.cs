@@ -1,12 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.Design;
-using System.Threading.Tasks;
-using Task_Management_API.Data;
 using Task_Management_API.Dtos.CommentDTO;
-using Task_Management_API.Mapper;
-using Task_Management_API.Models;
 using Task_Management_API.Services.Interfaces;
 
 namespace Task_Management_API.Controllers
@@ -22,12 +16,14 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetComments([FromRoute] int taskId)
         {
             var comments = await _commentService.GetCommentsAsync(taskId);
             return Ok(comments);
         }
         [HttpGet("{commentId}")]
+        [Authorize]
         public async Task<IActionResult> GetCommentsById([FromRoute] int commentId, [FromRoute] int taskId)
         {
             var comment = await _commentService.GetCommentByIdAsyc(commentId, taskId);
@@ -36,6 +32,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> CreateComment([FromRoute] int taskId, [FromBody] CreateCommentDto newComment)
         {
             if (newComment == null) return BadRequest("Comment can't be empty");
@@ -45,6 +42,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPut("{commentId}")]
+        [Authorize]
         public async Task<IActionResult> UpdateComment([FromRoute] int commentId, [FromBody] CreateCommentDto commentDto)
         {
             if (commentDto == null) return BadRequest("Comment can't be empty");
@@ -52,6 +50,7 @@ namespace Task_Management_API.Controllers
             return Ok(comment);
         }
         [HttpDelete("{commentId}")]
+        [Authorize]
         public async Task<IActionResult> DeleteComment([FromRoute,] int commentId)
         {
             var existingComments = await _commentService.DeleteCommentAsync(commentId);

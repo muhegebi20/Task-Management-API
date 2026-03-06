@@ -53,15 +53,14 @@ namespace Task_Management_API.Services
         {
             var task = await _context.Tasks
                 .Include(u => u.AssignedUser)
-                .Select(t => t.ToTaskDto())
                 .SingleOrDefaultAsync(t => t.Id == taskId);
             if (task == null) return null;
-            return task;
+            return task.ToTaskDto();
         }
 
         public async Task<List<ToTaskDto>> GetTasksAsync()
         {
-            var tasks = await _context.Tasks.Select(t => t.ToTaskDto()).ToListAsync();
+            var tasks = await _context.Tasks.Include(u=>u.AssignedUser).Select(t => t.ToTaskDto()).ToListAsync();
             return tasks;
         }
 

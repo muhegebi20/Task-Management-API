@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Task_Management_API.Data;
@@ -21,6 +22,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet]
+        [Authorize]
         public async Task< IActionResult> GetProjects()
         {
             var projects = await _projectService.GetAllAsync();
@@ -29,6 +31,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<IActionResult> GetOneProject(int id)
         {
             var project = await _projectService.GetByIdAsync(id);
@@ -37,6 +40,7 @@ namespace Task_Management_API.Controllers
         }
         
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> CreateProject([FromBody] CreateProjectDto newProject)
         {
             var project = await _projectService.CreateAsync(newProject);
@@ -45,6 +49,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdateProject([FromRoute] int id, [FromBody] UpdateProjectDto project)
         {
             if(project == null) return BadRequest("veri hatalı.");
@@ -54,6 +59,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteProject([FromRoute] int id)
         {
             var projectDeleted = await _projectService.DeleteAsync(id);
@@ -62,6 +68,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPost("{projectId}/add-member")]
+        [Authorize]
         public async Task<IActionResult> AddMember([FromRoute] int projectId, [FromBody] AddMemberDto member)
         {
             var project = await _projectService.AddMember(projectId, member);

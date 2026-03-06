@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.JsonPatch;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Task_Management_API.Data;
+using Task_Management_API.Dtos.AuthDTO;
 using Task_Management_API.Dtos.UserDTO;
 using Task_Management_API.Mapper;
 using Task_Management_API.Models;
@@ -18,19 +20,19 @@ namespace Task_Management_API.Services
         }
         public async Task<UserDto> CreateUserAsync(CreateUserDto userDto)
         {
+            var hashPassword = new PasswordHasher<CreateUserDto>().HashPassword(userDto, userDto.Password);
             if (userDto == null) return null;
             var newUser = new User
             {
                 Name = userDto.Name,
                 Email = userDto.Email,
-                Password = userDto.Password,
+                Password = hashPassword,
                 Role = Roles.Member,
             };
             await _context.Users.AddAsync(newUser);
             await _context.SaveChangesAsync();
             return  newUser.ToUserDto();
         }
-
         public async Task<bool> DeleteUserAsync(int userId)
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);

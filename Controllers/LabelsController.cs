@@ -21,7 +21,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet]
-        [Authorize]
+        [Authorize()]
         public async Task<IActionResult> GetLabels()
         {
             var labels = await _labelService.GetLabelsAsyc();
@@ -29,7 +29,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet("{labelId}")]
-        [Authorize]
+        [Authorize()]
         public async Task<IActionResult> GetLabelById([FromRoute] int labelId)
         {
             var label = await _labelService.GetLabelById(labelId) ;
@@ -38,7 +38,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPost]
-        [Authorize]
+        [Authorize(Roles="Admin")]
         public async Task<IActionResult> CreateLabel([FromBody] LabelDto newLabel)
         {
             var label = await _labelService.CreateLabel(newLabel);
@@ -46,7 +46,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPut("{labelId}")]
-        [Authorize]
+        [Authorize(Roles="Admin")]
         public async Task<IActionResult> UpdateLabel([FromRoute] int labelId, [FromBody] LabelDto labelDto)
         {
             var existingLabel = await _labelService.UpdateLabel(labelId, labelDto);
@@ -55,7 +55,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpDelete("{labelId}")]
-        [Authorize]
+        [Authorize(Roles="Admin")]
         public async Task<IActionResult> DeleteLabel([FromRoute] int labelId)
         {
             var existingLabel = await _labelService.DeleteLabel(labelId);

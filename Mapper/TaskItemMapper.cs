@@ -11,7 +11,6 @@ namespace Task_Management_API.Mapper
                 taskItem.Id,
                 taskItem.Title,
                 taskItem.Description,
-                taskItem.ProjectId,
                 taskItem.AssignedUser?.Name,
                 taskItem.Status.ToString(),
                 taskItem.Priority.ToString(),

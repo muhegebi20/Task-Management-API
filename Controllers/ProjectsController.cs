@@ -68,7 +68,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpPost("{projectId}/add-member")]
-        [Authorize]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AddMember([FromRoute] int projectId, [FromBody] AddMemberDto member)
         {
             var project = await _projectService.AddMember(projectId, member);

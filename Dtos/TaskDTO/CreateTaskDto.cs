@@ -6,7 +6,6 @@ namespace Task_Management_API.Dtos.TaskDTO
     (
         string Title,
         string Description,
-        int ProjectId,
         int? AssignedUserId,
         TaskItemStatus Status,
         TaskPriority Priority,

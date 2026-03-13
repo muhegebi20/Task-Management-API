@@ -21,8 +21,8 @@ namespace Task_Management_API.Services
         public async Task<ProjectDto> CreateAsync(CreateProjectDto projectDto)
         {
             // buradaki statik Id'leri sonra degistirmeyi unutma
-            if (projectDto == null) return null;
-            if (!_currentUserService.IsAuthenticated) return null;
+            if (projectDto == null) throw new Exception("Lutfen bos alanlari doldurunuz!");
+            if (!_currentUserService.IsAuthenticated) throw new Exception("Once giris yapiniz!");
 
             var userId = _currentUserService.UserId;
             Project project = new()
@@ -48,40 +48,30 @@ namespace Task_Management_API.Services
         public async Task<bool> DeleteAsync(int id)
         {
             var project = await _context.Projects.FirstOrDefaultAsync(p => p.Id == id);
-            if (project == null) return false;
+            if (project == null) throw new Exception("Bu proje bulunamadi!");
+            var currentUserId = Convert.ToInt32( _currentUserService.UserId);
+            var isAdmin = _currentUserService.Role == "Admin";
+            if(project.OwnerId != currentUserId && !isAdmin)
+            {
+                throw new Exception("Bu projeyi silmek için yetkiniz yok!");
+            } 
+
             _context.Projects.Remove(project);
             await _context.SaveChangesAsync();
             return true;
     }
 
-        // Plan (pseudocode):
-        // 1. If current user is not authenticated -> return empty list.
-        // 2. Try parse _currentUserService.UserId to int -> if fails return empty list.
-        // 3. Query Projects including Members where either:
-        //      - Project.OwnerId equals the parsed userId OR
-        //      - Project.Members contains any member with UserId equals parsed userId.
-        // 4. Project the results to ProjectDto using ToProjectDto() and return list.
-        // 5. Keep query server-evaluated (use EF functions like Any) and avoid loading unrelated data.
-
         public async Task<List<ProjectDto>> GetAllAsync()
         {
-            if (!_currentUserService.IsAuthenticated)
+            var isAdmin = _currentUserService.Role == "Admin";
+            IQueryable<Project> query = _context.Projects;
+            var userId = Convert.ToInt32(_currentUserService.UserId);
+            if (!isAdmin)
             {
-                return new List<ProjectDto>();
+                query = query.Where(p => p.OwnerId == userId || p.Members.Any(m => m.UserId == userId));
             }
 
-            if (!int.TryParse(_currentUserService.UserId, out var userId))
-            {
-                return new List<ProjectDto>();
-            }
-
-            var projects = await _context.Projects
-                .Include(p => p.Members)
-                .Where(p => p.OwnerId == userId || p.Members.Any(m => m.UserId == userId))
-                .Select(p => p.ToProjectDto())
-                .ToListAsync();
-
-            return projects;
+            return await query.Select(p=>p.ToProjectDto()).ToListAsync();
         }
 
         public async Task<ProjectDto> GetByIdAsync(int id)
@@ -92,10 +82,14 @@ namespace Task_Management_API.Services
 
         public async Task<ProjectDto> UpdateAsync(int id,   UpdateProjectDto projectDto)
         {
-            if (projectDto == null) return null;
+            if (projectDto == null) throw new Exception("Bos alanlari doldurunuz!"); ;
             var existingProject = await _context.Projects.SingleOrDefaultAsync(p => p.Id == id);
-            if (existingProject == null) return null;
-
+            if (existingProject == null) throw new Exception("Bu proje bulunamadi!");
+            var isAdmin = _currentUserService.Role == "Admin";
+            if(existingProject.OwnerId.ToString() != _currentUserService.UserId && !isAdmin)
+            {
+                throw new Exception("Bu projeyi guncelleme yetkiniz yok");
+            }
             existingProject.Name = projectDto.Name;
             existingProject.Description = projectDto.Description;
             await _context.SaveChangesAsync();
@@ -107,14 +101,17 @@ namespace Task_Management_API.Services
             var project = await _context.Projects.Include(p => p.Members).FirstOrDefaultAsync(p => p.Id == projectId);
             var user = await _context.Users.AnyAsync(u => u.Id == member.UserId);
 
-            if (!user) return false;
-            if (project == null) return false;
-
+            if (!user) throw new Exception("Bu kullanici bulunamadi!");
+            if (project == null) throw new Exception("Bu proje bulunmuyor!");
             var isAlreadyMember = await _context.Members
                 .AnyAsync(pm => pm.UserId == member.UserId && pm.ProjectId == projectId);
             if (isAlreadyMember) return false;
             ProjectMember newMember = new() { UserId = member.UserId, ProjectId = projectId, Role = member.Role };
-
+            var currentUserId = Convert.ToInt32(_currentUserService.UserId);
+            if (_currentUserService.Role != "Admin" && currentUserId != project.OwnerId)
+            {
+                throw new Exception("Bu islem icin yetkiniz yok");
+            }
             project.Members.Add(newMember);
             await _context.SaveChangesAsync();
             return true;

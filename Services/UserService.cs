@@ -14,9 +14,11 @@ namespace Task_Management_API.Services
     public class UserService : IUserService
     {
         private readonly TaskContext _context;
-        public UserService(TaskContext context)
+        private readonly ICurrentUserService _currentUserService;
+        public UserService(TaskContext context, ICurrentUserService currentUserService)
         {
             _context = context;
+            _currentUserService = currentUserService;
         }
         public async Task<UserDto> CreateUserAsync(CreateUserDto userDto)
         {
@@ -60,11 +62,12 @@ namespace Task_Management_API.Services
 
         public async Task<UserDto> UpdateUserAsync(UpdateUserDto userDto, int userId)
         {
-            if (userDto == null) return null;
+            if (userDto == null) throw new Exception("Bos alanlari doldurunuz!");
             var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
-            if (existingUser == null) return null;
+            if (existingUser == null) throw new Exception("Kullanici bulunamadi!");
+            if (_currentUserService.UserId != existingUser.Id.ToString()) throw new Exception("Bu bilgi guncellemeye yetkiniz yok!");
             existingUser.Name = userDto.Name;
-            existingUser.Email = userDto.Email;
+            existingUser.Email = userDto?.Email;
 
             await _context.SaveChangesAsync();
             return existingUser.ToUserDto();

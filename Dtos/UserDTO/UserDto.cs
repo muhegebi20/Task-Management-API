@@ -6,7 +6,7 @@ namespace Task_Management_API.Dtos.UserDTO
         int Id,
         string Name,
         string Email,
-        Roles Role,
+        string Role,
         DateOnly CreatedDate
     );
 }

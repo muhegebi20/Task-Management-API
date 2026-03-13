@@ -24,7 +24,7 @@ namespace Task_Management_API.Controllers
         }
 
         [HttpGet]
-        [Authorize]
+        [Authorize(Roles="Admin")]
         public async Task<IActionResult> GetUsers()
         {
             var users = await _userService.GetUsersAsync();

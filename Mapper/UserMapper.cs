@@ -11,7 +11,7 @@ namespace Task_Management_API.Mapper
                 user.Id,
                 user.Name,
                 user.Email,
-                user.Role,
+                user.Role.ToString(),
                 user.CreatedDate
             );
         }

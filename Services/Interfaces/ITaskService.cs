@@ -5,11 +5,11 @@ namespace Task_Management_API.Services.Interfaces
 {
     public interface ITaskService
     {
-        Task<List<ToTaskDto>> GetTasksAsync();
-        Task<ToTaskDto> GetTaskById(int taskId);
-        Task<ToTaskDto> UpdateTask(CreateTaskDto taskDto, int taskId);
-        Task<bool> DeleteTaskAsync(int taskId);
-        Task<ToTaskDto> AssignLabelsAsync(int taskId, AssignLabelsDto label);
-        Task<ToTaskDto> CreateTaskAsync(CreateTaskDto taskDto);
+        Task<List<ToTaskDto>> GetTasksAsync(int projectId);
+        Task<ToTaskDto> GetTaskById(int projectId, int taskId);
+        Task<ToTaskDto> UpdateTask(int projectId, CreateTaskDto taskDto, int taskId);
+        Task<bool> DeleteTaskAsync(int projectId, int taskId);
+        Task<ToTaskDto> AssignLabelsAsync(int projectId, int taskId, AssignLabelsDto label);
+        Task<ToTaskDto> CreateTaskAsync(int projectId, CreateTaskDto taskDto);
     }
 }

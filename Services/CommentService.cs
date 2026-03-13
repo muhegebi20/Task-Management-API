@@ -12,26 +12,29 @@ namespace Task_Management_API.Services
     public class CommentService : ICommentService
     {
         private readonly TaskContext _context;
-        public CommentService(TaskContext context)
+        private readonly ICurrentUserService _currentUserService;
+        public CommentService(TaskContext context, ICurrentUserService currentUserService)
         {
             _context = context;
+            _currentUserService = currentUserService;
         }
         public async Task<CommentDto> CreateCommentAsync(int taskId, CreateCommentDto commentDto)
         {
-            if (commentDto == null) return null;
+            // protect commenting from random people. only ppl who are assigned tasks and admin
+            if (commentDto == null) throw new Exception("Lutfen bos alanlari doldurunuz!");
 
             var taskExists = await _context.Tasks.AnyAsync(t => t.Id == taskId);
-            if (!taskExists) return null;
+            if (!taskExists) throw new Exception("Bu task bulunamadi!");
 
-            // 2. Yorumu yazan kullanıcı var mı?
-            var user = await _context.Users.FindAsync(commentDto.UserId);
-            if (user == null) return null;
+            var currentUserId = Convert.ToInt32(_currentUserService.UserId);
+            var user = await _context.Users.FindAsync(currentUserId);
+            if (user == null) throw new Exception("Once giris yapiniz!");
 
             Comment comment = new()
             {
                 Content = commentDto.Content,
                 TaskItemId = taskId,
-                UserId = commentDto.UserId,
+                UserId = currentUserId,
                 User = user
             };
 
@@ -43,7 +46,8 @@ namespace Task_Management_API.Services
 
         public async Task<bool> DeleteCommentAsync(int commentId)
         {
-            var existingComments = await _context.Comments.FirstOrDefaultAsync(c => c.Id == commentId);
+            var currentUserId = Convert.ToInt32(_currentUserService.UserId);
+            var existingComments = await _context.Comments.FirstOrDefaultAsync(c => c.Id == commentId && c.UserId == currentUserId);
             if (existingComments == null) return false;
             _context.Remove(existingComments);
             await _context.SaveChangesAsync();
@@ -55,7 +59,7 @@ namespace Task_Management_API.Services
             var comment = await _context.Comments
                 .Include(u => u.User)
                 .FirstOrDefaultAsync(c => c.Id == commentId && c.TaskItemId == taskId);
-            if (comment == null) return null;
+            if (comment == null) throw new Exception("Yorum bulunamadi!");
             return comment.ToCommentDto();
         }
 
@@ -67,9 +71,10 @@ namespace Task_Management_API.Services
 
         public async Task<CommentDto> UpdateCommentAsync(int commentId, CreateCommentDto commentDto)
         {
-            if (commentDto == null) return null;
-            var existingComment = await _context.Comments.Include(u=>u.User).FirstOrDefaultAsync(c => c.Id == commentId);
-            if (existingComment == null) return null;
+            if (commentDto == null) throw new Exception("Lutfen bos alanlari doldurunuz.");
+            var currentUserId = Convert.ToInt32(_currentUserService.UserId);
+            var existingComment = await _context.Comments.FirstOrDefaultAsync(c => c.Id == commentId && c.UserId == currentUserId);
+            if (existingComment == null) throw new Exception("Bu yorumu guncelleme yetkiniz yok");
             existingComment.Content = commentDto.Content;
             await _context.SaveChangesAsync();
             return existingComment.ToCommentDto();

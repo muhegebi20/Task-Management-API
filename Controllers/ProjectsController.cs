@@ -40,7 +40,7 @@ namespace Task_Management_API.Controllers
         }
         
         [HttpPost]
-        [Authorize(Roles="Admin")]
+        [Authorize]
         public async Task<IActionResult> CreateProject([FromBody] CreateProjectDto newProject)
         {
             var project = await _projectService.CreateAsync(newProject);
